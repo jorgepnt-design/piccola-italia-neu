@@ -295,6 +295,27 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--oliv);outline-of
 .recht h1{font-size:clamp(2.1rem,4vw,3.2rem);hyphens:auto}.recht h2{font:650 1.3rem/1.3 var(--text);letter-spacing:0;margin:2rem 0 .5rem}.recht p+p{margin-top:.8rem}.recht p{overflow-wrap:anywhere}
 .seite404{padding-block:var(--luft)}.seite404 p{margin:1rem 0 1.8rem}
 
+/* Anfrageliste */
+.listenleiste{position:fixed;inset:auto 0 0;z-index:15;background:var(--oliv-tief);color:#fff;border-top:.3rem solid var(--oliv);padding-bottom:env(safe-area-inset-bottom);transition:transform .25s var(--ease-out);transform:none}
+@starting-style{.listenleiste{transform:translateY(100%)}}
+.listenleiste .breit{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.6rem .7rem}
+.listenleiste p{font-weight:600;line-height:1.3}
+.listenleiste .knopf{flex:none;min-height:2.75rem;padding-block:.4rem}
+.listenleiste :focus-visible{outline-color:#fff}
+.mit-leiste{padding-bottom:4.8rem}
+.knopf.drauf,.karte .knopf.drauf{background:var(--oliv);border-color:var(--oliv);color:#fff}
+.knopf.drauf:hover,.karte .knopf.drauf:hover{background:var(--oliv-tief);border-color:var(--oliv-tief);color:#fff}
+.auswahl{border:0;margin:0;padding:1.1rem 1.2rem 1rem;background:var(--creme);border-radius:3px;min-width:0}
+.auswahl legend{float:left;width:100%;padding:0;font:700 1.45rem/1.2 var(--titel)}
+.auswahl legend+p{clear:both;padding-top:.3rem}
+.auswahl ul{margin-top:.8rem}
+.auswahl li{display:grid;grid-template-columns:minmax(0,1fr) 10.5rem auto;gap:.3rem 1rem;align-items:center;padding-block:.6rem;border-top:1px solid var(--linie)}
+.auswahl li label{display:none}
+.auswahl small{display:block;font-size:.95rem;color:var(--grau)}
+.auswahl button{background:none;border:0;padding:.6rem 0;font:600 1rem var(--text);color:var(--tomate-tief);text-decoration:underline;text-decoration-color:var(--tomate);cursor:pointer}
+.feld label b{font-weight:600}
+@media(max-width:560px){.auswahl{padding:1rem}.auswahl li{grid-template-columns:minmax(0,1fr) auto}.auswahl li>div{grid-column:1/-1}}
+
 /* Fuß */
 .fuss{background:var(--weiss)}
 .fliesen{height:3rem;background:url(../img/fliese.svg) 50% 0/3rem 3rem repeat-x}

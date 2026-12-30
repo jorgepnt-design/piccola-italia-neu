@@ -3,7 +3,7 @@
 <title>Piccola Italia Website</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/icon.png" type="image/png">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 <style>.vorschau{margin:0;padding:.55rem 1rem;background:var(--tinte);color:#fff;font-size:.95rem;text-align:center}</style></head>
 <body class="s-start notranslate" translate="no"><div id="flaeche">
 
@@ -105,7 +105,7 @@
       <p class="karte-info">25 kg</p>
       <div class="preis">
   <p class="preis-aktion"><strong class="wort">Aktionspreis auf Anfrage</strong></p>  </div>
-      <a class="knopf klein" href="#de-kontakt--p-1" data-anker="formular" aria-label="Produkt anfragen: Pizzamehl">Produkt anfragen</a>
+      <a class="knopf klein" href="#de-kontakt--p-1" data-anker="formular" aria-label="Produkt anfragen: Pizzamehl" data-anfrage="1" data-de="Pizzamehl" data-it="Farina per pizza" data-zusatz="25 kg">Produkt anfragen</a>
     </div>
   </article>
   <article class="angebot">
@@ -115,7 +115,7 @@
       <p class="karte-info">Fertige Soße für den Pizzabelag.</p>
       <div class="preis">
   <p class="preis-aktion"><strong class="wort">Aktionspreis auf Anfrage</strong></p>  </div>
-      <a class="knopf klein" href="#de-kontakt--p-4" data-anker="formular" aria-label="Produkt anfragen: Pizzasoße">Produkt anfragen</a>
+      <a class="knopf klein" href="#de-kontakt--p-4" data-anker="formular" aria-label="Produkt anfragen: Pizzasoße" data-anfrage="4" data-de="Pizzasoße" data-it="Salsa per pizza" data-zusatz="">Produkt anfragen</a>
     </div>
   </article>
   <article class="angebot">
@@ -125,7 +125,7 @@
       <p class="karte-info">Servietten für den täglichen Service.</p>
       <div class="preis">
   <p class="preis-aktion"><strong class="wort">Aktionspreis auf Anfrage</strong></p>  </div>
-      <a class="knopf klein" href="#de-kontakt--p-23" data-anker="formular" aria-label="Produkt anfragen: Zelltuchservietten">Produkt anfragen</a>
+      <a class="knopf klein" href="#de-kontakt--p-23" data-anker="formular" aria-label="Produkt anfragen: Zelltuchservietten" data-anfrage="23" data-de="Zelltuchservietten" data-it="Tovaglioli in ovatta di cellulosa" data-zusatz="">Produkt anfragen</a>
     </div>
   </article>
 </div>
@@ -200,6 +200,9 @@
     <p class="fuss-klein">Unser Angebot richtet sich ausschließlich an gewerbliche Kunden. Produktbilder sind Symbolbilder.</p>
   </div>
 </footer>
+<div class="listenleiste" id="listenleiste" data-seite="start" data-dazu="Auf die Anfrageliste" data-drauf="Steht auf der Liste" data-eins="1 Produkt auf der Anfrageliste" data-viele="%d Produkte auf der Anfrageliste" hidden>
+  <div class="breit"><p role="status"></p><a class="knopf hell" href="#de-kontakt" data-anker="formular">Zur Anfrage</a></div>
+</div>
 </div>
 <script>
 function seite() {
@@ -239,12 +242,69 @@ function seite() {
     zurueck.addEventListener('click', (e) => { e.preventDefault(); form.querySelectorAll('input,select').forEach((f) => { f.value = ''; }); anwenden(); form.elements.suche.focus(); });
   }
 
+  // Anfrageliste: Produkte sammeln und gemeinsam anfragen (nur in diesem Browser gespeichert)
+  const leiste = d.getElementById('listenleiste'), auswahl = d.getElementById('anfrageliste'), sprache = h.lang === 'it' ? 'it' : 'de';
+  if (leiste) {
+    const KEY = 'pi-anfrageliste';
+    let liste = window.piListe || [];
+    try { const x = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(x)) liste = x; } catch { /* Speicher gesperrt */ }
+    const sichern = () => { window.piListe = liste; try { localStorage.setItem(KEY, JSON.stringify(liste)); } catch { /* nur für diese Seite */ } };
+    if (d.querySelector('.meldung.gut')) { liste = []; sichern(); }
+    const knoepfe = d.querySelectorAll('[data-anfrage]');
+    const zeichne = () => {
+      knoepfe.forEach((k) => {
+        const an = liste.some((p) => p.id === k.dataset.anfrage), wort = an ? leiste.dataset.drauf : leiste.dataset.dazu;
+        k.textContent = wort; k.classList.toggle('drauf', an);
+        k.setAttribute('aria-pressed', an); k.setAttribute('aria-label', wort + ': ' + k.dataset[sprache]);
+      });
+      const zu = !liste.length || leiste.dataset.seite === 'kontakt';
+      leiste.hidden = zu; d.body.classList.toggle('mit-leiste', !zu);
+      leiste.querySelector('p').textContent = liste.length === 1 ? leiste.dataset.eins : leiste.dataset.viele.replace('%d', liste.length);
+      if (auswahl) {
+        auswahl.hidden = !liste.length;
+        const feld = d.querySelector('label[for=k-produkte] b');
+        feld.dataset.alt ??= feld.textContent; feld.textContent = liste.length ? auswahl.dataset.weitere : feld.dataset.alt;
+      }
+    };
+    knoepfe.forEach((k) => {
+      k.setAttribute('role', 'button');
+      const schalte = (e) => {
+        e.preventDefault();
+        const i = liste.findIndex((p) => p.id === k.dataset.anfrage);
+        if (i < 0) liste.push({ id: k.dataset.anfrage, de: k.dataset.de, it: k.dataset.it, zusatz: k.dataset.zusatz, menge: '' }); else liste.splice(i, 1);
+        sichern(); zeichne();
+      };
+      k.addEventListener('click', schalte);
+      k.addEventListener('keydown', (e) => { if (e.key === ' ') schalte(e); });
+    });
+    if (auswahl) {
+      const ul = auswahl.querySelector('ul'), form = auswahl.closest('form');
+      liste.forEach((p) => {
+        const li = d.createElement('li'), name = d.createElement('strong'), klein = d.createElement('small'), label = d.createElement('label'), feld = d.createElement('input'), weg = d.createElement('button');
+        name.textContent = p[sprache]; klein.textContent = p.zusatz || ''; label.textContent = auswahl.dataset.menge;
+        feld.value = p.menge; feld.placeholder = auswahl.dataset.beispiel; feld.maxLength = 60; feld.id = 'm-' + p.id; label.htmlFor = feld.id;
+        feld.setAttribute('aria-label', auswahl.dataset.menge + ': ' + p[sprache]);
+        feld.addEventListener('input', () => { p.menge = feld.value; sichern(); });
+        weg.type = 'button'; weg.className = 'textlink'; weg.textContent = auswahl.dataset.weg; weg.setAttribute('aria-label', auswahl.dataset.weg + ': ' + p[sprache]);
+        weg.addEventListener('click', () => {
+          liste = liste.filter((x) => x.id !== p.id); const naechstes = li.nextElementSibling || li.previousElementSibling;
+          li.remove(); sichern(); zeichne(); (naechstes ? naechstes.querySelector('button') : d.getElementById('k-produkte')).focus();
+        });
+        const titel = d.createElement('div'); titel.append(name, klein); li.append(titel, label, feld, weg); ul.append(li);
+      });
+      form.addEventListener('submit', () => {
+        form.elements.auswahl.value = liste.map((p) => '- ' + p[sprache] + (p.zusatz ? ' (' + p.zusatz + ')' : '') + (p.menge.trim() ? ', ' + auswahl.dataset.menge + ': ' + p.menge.trim() : '')).join('\n');
+      });
+    }
+    zeichne();
+  }
+
   const fehler = d.querySelector('[aria-invalid]');
   if (fehler) fehler.focus();
 }
 const flaeche = document.getElementById('flaeche');
 let seiten = null, liste = '';
-const holen = () => seiten ??= fetch('seiten.json?v=2').then((r) => r.json()).then((a) => new Map(a.map((s) => [s.id, s])));
+const holen = () => seiten ??= fetch('seiten.json?v=3').then((r) => r.json()).then((a) => new Map(a.map((s) => [s.id, s])));
 async function zeige(anker) {
   const h = location.hash.slice(1) || 'de-start', s = (await holen()).get(h);
   if (!s) return;
@@ -256,7 +316,7 @@ async function zeige(anker) {
 }
 let ziel = '';
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
   const h = a.getAttribute('href').slice(1);
   if (document.getElementById(h)) return;
   e.preventDefault(); ziel = a.dataset.anker || '';
