@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="de" class="js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="de" translate="no" class="js notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piccola Italia Website</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/icon.png" type="image/png">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=2">
 <style>.vorschau{margin:0;padding:.55rem 1rem;background:var(--tinte);color:#fff;font-size:.95rem;text-align:center}</style></head>
-<body class="s-start"><div id="flaeche">
+<body class="s-start notranslate" translate="no"><div id="flaeche">
 
 <header class="kopf">
   <div class="kopf-in">
@@ -24,10 +24,10 @@
                 </ul>
       </nav>
       <div class="sprache" role="group" aria-label="Sprache">
-                <a href="#de-start" lang="de" hreflang="de" aria-current="true" aria-label="Deutsch">DE</a>
-                <a href="#it-start" lang="it" hreflang="it" aria-label="Italiano">IT</a>
+                <a href="#de-start" lang="de" hreflang="de" aria-current="true" aria-label="Deutsch" data-text="DE"></a>
+                <a href="#it-start" lang="it" hreflang="it" aria-label="Italiano" data-text="IT"></a>
               </div>
-      <button class="menueknopf" type="button" aria-expanded="false" aria-controls="menue" data-zu="Menü" data-auf="Schließen">Menü</button>
+      <button class="menueknopf" type="button" aria-expanded="false" aria-controls="menue" data-zu="Menü" data-auf="Schließen" data-text="Menü" aria-label="Menü"></button>
     </div>
   </div>
 </header>
@@ -209,7 +209,7 @@ function seite() {
   // Menü auf Handy und Tablet
   const knopf = d.querySelector('.menueknopf'), menue = d.getElementById('menue');
   if (knopf) {
-    const stelle = (auf) => { menue.classList.toggle('offen', auf); knopf.setAttribute('aria-expanded', auf); knopf.textContent = auf ? knopf.dataset.auf : knopf.dataset.zu; };
+    const stelle = (auf) => { menue.classList.toggle('offen', auf); knopf.setAttribute('aria-expanded', auf); knopf.dataset.text = auf ? knopf.dataset.auf : knopf.dataset.zu; knopf.setAttribute('aria-label', knopf.dataset.text); };
     knopf.addEventListener('click', () => stelle(!menue.classList.contains('offen')));
     d.body.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menue.classList.contains('offen')) { stelle(false); knopf.focus(); } });
     d.addEventListener('click', (e) => { if (!e.target.closest('.kopf')) stelle(false); });
@@ -244,7 +244,7 @@ function seite() {
 }
 const flaeche = document.getElementById('flaeche');
 let seiten = null, liste = '';
-const holen = () => seiten ??= fetch('seiten.json').then((r) => r.json()).then((a) => new Map(a.map((s) => [s.id, s])));
+const holen = () => seiten ??= fetch('seiten.json?v=2').then((r) => r.json()).then((a) => new Map(a.map((s) => [s.id, s])));
 async function zeige(anker) {
   const h = location.hash.slice(1) || 'de-start', s = (await holen()).get(h);
   if (!s) return;
